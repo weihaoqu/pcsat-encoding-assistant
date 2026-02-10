@@ -1,0 +1,27 @@
+export const DEFAULT_CONFIG = {
+  propertyType: '',
+  robustnessType: '',
+  sensitivityMetric: '',
+  algorithmName: '',
+  algorithmCode: '',
+  inputCell: {
+    index: 'k',
+    val1: '',
+    val2: '',
+    signBit: '',
+    precondition: '',
+  },
+  outputCell: {
+    val1: '',
+    val2: '',
+    signBit: '',
+    bound: '',
+  },
+  hitEffect: '',
+  missEffect: '',
+  extraState: [],
+  termination: 'n',
+  sizeVar: 'n',
+  epsilonVar: 'eps',
+  binsVar: '',
+};

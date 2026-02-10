@@ -1,0 +1,284 @@
+{
+  "examples": [
+    {
+      "id": "insertion_sort",
+      "name": "Insertion Sort",
+      "category": "robustness",
+      "propertyType": "1-robust",
+      "description": "Sorting algorithm that is 1-robust: output element at position k differs by at most ε",
+      "algorithm": "InsertionSort(A: array, n: int)\n    for i = 1 to n-1:\n        key = A[i]\n        j = i - 1\n        while j >= 0 and A[j] > key:\n            A[j+1] = A[j]\n            j = j - 1\n        A[j+1] = key",
+      "inputCell": {
+        "index": "k",
+        "val1": "ak1",
+        "val2": "ak2",
+        "signBit": "bk",
+        "description": "Array element at position k",
+        "precondition": "|ak1 - ak2| ≤ ε"
+      },
+      "outputCell": {
+        "val1": "ak1",
+        "val2": "ak2",
+        "signBit": "bk",
+        "description": "Same element (value preserved, only moved)",
+        "bound": "eps"
+      },
+      "hitEffect": {
+        "description": "When processing element k, we know its exact value",
+        "formula": "key1 = ak1",
+        "explanation": "The key value is exactly ak1 in run 1"
+      },
+      "missEffect": {
+        "type": "preserve",
+        "description": "Other elements have unknown values but ak1 is preserved",
+        "formula": "ak1' = ak1"
+      },
+      "stateVariables": [
+        {"name": "i1, i2", "type": "int", "meaning": "Outer loop counter", "changes": true},
+        {"name": "j1, j2", "type": "int", "meaning": "Inner loop counter", "changes": true},
+        {"name": "k", "type": "int", "meaning": "Distinguished index", "changes": false},
+        {"name": "ak1, ak2", "type": "int", "meaning": "Values at k", "changes": false},
+        {"name": "key1, key2", "type": "int", "meaning": "Current key being inserted", "changes": true},
+        {"name": "b1, b2", "type": "bool", "meaning": "Inner loop active", "changes": true},
+        {"name": "bk", "type": "bool", "meaning": "Sign bit", "changes": false}
+      ],
+      "termination": "n",
+      "parameters": ["n", "eps"],
+      "verificationResult": {
+        "goal": "ak1 - ak2 > eps or ak2 - ak1 > eps",
+        "result": "UNSAT",
+        "time": "~1s"
+      }
+    },
+    {
+      "id": "kruskal",
+      "name": "Kruskal MST",
+      "category": "robustness",
+      "propertyType": "(n-1)-robust",
+      "description": "MST algorithm that is (N-1)-robust: cost differs by at most (N-1)·ε",
+      "algorithm": "Kruskal(G: graph, n: vertices)\n    T := ∅, cost := 0\n    for each edge (u,v) in sorted order:\n        if Find(u) ≠ Find(v):\n            T := T ∪ {(u,v)}\n            cost := cost + G[u,v]\n            Union(u, v)\n    return cost",
+      "inputCell": {
+        "index": "k",
+        "val1": "wk1",
+        "val2": "wk2",
+        "signBit": "bk",
+        "description": "Edge weight at index k",
+        "precondition": "|wk1 - wk2| ≤ ε"
+      },
+      "outputCell": {
+        "val1": "c1",
+        "val2": "c2",
+        "signBit": "bc",
+        "description": "MST total cost",
+        "bound": "(n-1)*eps"
+      },
+      "hitEffect": {
+        "description": "When adding edge k to MST, use explicit weight",
+        "formula": "c1' = c1 + wk1",
+        "explanation": "Cost increases by exactly wk1"
+      },
+      "missEffect": {
+        "type": "bounded",
+        "description": "Other edges have unknown weights bounded by ε",
+        "formula": "c1' unconstrained, bounded by epsilon clause"
+      },
+      "stateVariables": [
+        {"name": "i1, i2", "type": "int", "meaning": "Edges added to MST", "changes": true},
+        {"name": "k", "type": "int", "meaning": "Distinguished edge index", "changes": false},
+        {"name": "wk1, wk2", "type": "int", "meaning": "Weights at k", "changes": false},
+        {"name": "c1, c2", "type": "int", "meaning": "MST costs", "changes": true},
+        {"name": "bk", "type": "bool", "meaning": "Sign bit for weight diff", "changes": false},
+        {"name": "bc", "type": "bool", "meaning": "Sign bit for cost diff", "changes": true}
+      ],
+      "termination": "n-1",
+      "parameters": ["n", "eps"],
+      "verificationResult": {
+        "goal": "c1 - c2 > (n-1)*eps or c2 - c1 > (n-1)*eps",
+        "result": "UNSAT",
+        "time": "21s"
+      }
+    },
+    {
+      "id": "dijkstra",
+      "name": "Dijkstra Shortest Path",
+      "category": "robustness",
+      "propertyType": "(n-1)-robust",
+      "description": "Shortest path algorithm that is (N-1)-robust: distance differs by at most (N-1)·ε",
+      "algorithm": "Dijkstra(G: graph, s: source)\n    d[s] := 0, d[v] := ∞ for v ≠ s\n    while unvisited vertices:\n        u := vertex with min d[u]\n        for each neighbor v of u:\n            if d[u] + G[u,v] < d[v]:\n                d[v] := d[u] + G[u,v]\n    return d",
+      "inputCell": {
+        "index": "k",
+        "val1": "wk1",
+        "val2": "wk2",
+        "signBit": "bk",
+        "description": "Edge weight at index k",
+        "precondition": "|wk1 - wk2| ≤ ε"
+      },
+      "outputCell": {
+        "val1": "dv1",
+        "val2": "dv2",
+        "signBit": "bv",
+        "description": "Distance to target vertex v",
+        "bound": "(n-1)*eps"
+      },
+      "hitEffect": {
+        "description": "Uses hop count abstraction since d[u] not tracked",
+        "formula": "h1' >= 1 and h1' < n",
+        "explanation": "Track path length (hop count) instead of explicit distance"
+      },
+      "missEffect": {
+        "type": "bounded",
+        "description": "Each edge contributes at most ε to difference",
+        "formula": "Same hop count abstraction"
+      },
+      "stateVariables": [
+        {"name": "i1, i2", "type": "int", "meaning": "Relaxation iterations", "changes": true},
+        {"name": "h1, h2", "type": "int", "meaning": "Hop count (path length)", "changes": true},
+        {"name": "k", "type": "int", "meaning": "Distinguished edge index", "changes": false},
+        {"name": "wk1, wk2", "type": "int", "meaning": "Weights at k", "changes": false},
+        {"name": "dv1, dv2", "type": "int", "meaning": "Distances to v", "changes": true},
+        {"name": "bk", "type": "bool", "meaning": "Sign bit for weight diff", "changes": false},
+        {"name": "bv", "type": "bool", "meaning": "Sign bit for distance diff", "changes": true}
+      ],
+      "termination": "n",
+      "parameters": ["n", "eps"],
+      "verificationResult": {
+        "goal": "dv1 - dv2 > (n-1)*eps or dv2 - dv1 > (n-1)*eps",
+        "result": "UNSAT",
+        "time": "~5min"
+      },
+      "notes": "Dijkstra is more complex because HIT cannot be fully explicit (needs predecessor distance d[u] which is not tracked). Uses hop count abstraction instead."
+    },
+    {
+      "id": "histogram",
+      "name": "Histogram",
+      "category": "sensitivity",
+      "propertyType": "L1-sensitivity",
+      "sensitivityMetric": "replace",
+      "description": "Histogram has L1 sensitivity 2 under replace metric",
+      "algorithm": "Histogram(D: dataset, m: bins)\n    h := array of m zeros\n    for i = 0 to n-1:\n        h[D[i]] := h[D[i]] + 1\n    return h",
+      "inputCell": {
+        "index": "k",
+        "val1": "dk1",
+        "val2": "dk2",
+        "signBit": null,
+        "description": "Bin value for element k (D1[k] and D2[k])",
+        "precondition": "D1 and D2 differ only at position k (replace metric)"
+      },
+      "outputCell": {
+        "val1": "l1",
+        "val2": null,
+        "signBit": null,
+        "description": "L1 difference ||h1 - h2||_1",
+        "bound": "2"
+      },
+      "hitEffect": {
+        "description": "When processing element k, bins may differ",
+        "formula": "l1' = l1 + 1 if dk1 <> dk2, else depends on hit2",
+        "explanation": "If dk1 ≠ dk2, each run adds to different bin, contributing 1 to L1"
+      },
+      "missEffect": {
+        "type": "zero",
+        "description": "Other elements have SAME value in both datasets (replace metric!)",
+        "formula": "l1' = l1",
+        "explanation": "D1[i] = D2[i] for i ≠ k, so same bin incremented in both runs"
+      },
+      "stateVariables": [
+        {"name": "i1, i2", "type": "int", "meaning": "Elements processed", "changes": true},
+        {"name": "k", "type": "int", "meaning": "Distinguished element index", "changes": false},
+        {"name": "dk1, dk2", "type": "int", "meaning": "Bin values at k", "changes": false},
+        {"name": "hit1, hit2", "type": "bool", "meaning": "Has k been processed", "changes": true},
+        {"name": "l1", "type": "int", "meaning": "Current L1 difference", "changes": true}
+      ],
+      "termination": "n",
+      "parameters": ["n"],
+      "verificationResult": {
+        "goal": "l1 > 2",
+        "result": "UNSAT",
+        "time": "6.6s"
+      },
+      "notes": "Key insight: MISS contributes exactly 0 because replace metric guarantees D1[i] = D2[i] for i ≠ k. This is different from robustness where MISS contributes unknown bounded amount."
+    },
+    {
+      "id": "cdf",
+      "name": "CDF (Cumulative Distribution)",
+      "category": "sensitivity",
+      "propertyType": "L1-sensitivity",
+      "sensitivityMetric": "replace",
+      "description": "CDF has L1 sensitivity m-1 under replace metric",
+      "algorithm": "CDF(D: dataset, m: bins)\n    h := Histogram(D, m)\n    c[0] := h[0]\n    for b = 1 to m-1:\n        c[b] := c[b-1] + h[b]\n    return c",
+      "inputCell": {
+        "index": "k",
+        "val1": "dk1",
+        "val2": "dk2",
+        "signBit": "bd",
+        "description": "Bin value for element k",
+        "precondition": "D1 and D2 differ only at position k (replace metric)"
+      },
+      "outputCell": {
+        "val1": "l1",
+        "val2": null,
+        "signBit": null,
+        "description": "L1 difference ||c1 - c2||_1",
+        "bound": "m - 1"
+      },
+      "hitEffect": {
+        "description": "Element k contributes to all bins >= its value",
+        "formula": "l1' = l1 + |dk2 - dk1|",
+        "explanation": "The L1 difference equals the gap between bin values"
+      },
+      "missEffect": {
+        "type": "zero",
+        "description": "Other elements have SAME value in both datasets",
+        "formula": "l1' = l1"
+      },
+      "stateVariables": [
+        {"name": "i1, i2", "type": "int", "meaning": "Elements processed", "changes": true},
+        {"name": "k", "type": "int", "meaning": "Distinguished element index", "changes": false},
+        {"name": "dk1, dk2", "type": "int", "meaning": "Bin values at k", "changes": false},
+        {"name": "bd", "type": "bool", "meaning": "Sign bit for dk2 - dk1", "changes": false},
+        {"name": "hit1, hit2", "type": "bool", "meaning": "Has k been processed", "changes": true},
+        {"name": "l1", "type": "int", "meaning": "Current L1 difference", "changes": true}
+      ],
+      "termination": "n",
+      "parameters": ["n", "m"],
+      "verificationResult": {
+        "goal": "l1 > m - 1",
+        "result": "UNSAT",
+        "time": "23s"
+      },
+      "notes": "CDF differs from Histogram because each element affects a RANGE of bins (all bins >= its value). The L1 sensitivity equals the maximum gap |dk2 - dk1|, which is at most m-1."
+    }
+  ],
+  "propertyTypes": {
+    "robustness": {
+      "description": "Output bounded difference when inputs differ by at most ε",
+      "inputConstraint": "|vk1 - vk2| ≤ ε",
+      "outputFormat": "|out1 - out2| ≤ bound",
+      "missEffect": "bounded",
+      "subtypes": ["1-robust", "(n-1)-robust"]
+    },
+    "sensitivity": {
+      "description": "Output bounded L1 difference under neighboring relation",
+      "inputConstraint": "Datasets differ at exactly one position",
+      "outputFormat": "||out1 - out2||_1 ≤ bound",
+      "missEffect": "zero",
+      "metrics": ["replace", "add-remove"]
+    }
+  },
+  "missEffectTypes": {
+    "preserve": {
+      "description": "Value at k is preserved (only moved)",
+      "formula": "ak1' = ak1",
+      "usedIn": ["insertion_sort"]
+    },
+    "bounded": {
+      "description": "Unknown value, but contribution bounded by ε",
+      "formula": "out1' unconstrained, bounded by epsilon clause",
+      "usedIn": ["kruskal", "dijkstra"]
+    },
+    "zero": {
+      "description": "Exactly zero contribution (same value in both runs)",
+      "formula": "l1' = l1",
+      "usedIn": ["histogram", "cdf"]
+    }
+  }
+}
